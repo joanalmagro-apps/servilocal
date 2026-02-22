@@ -1,0 +1,217 @@
+import { useState, useEffect } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import { getProductsByProvider } from '@/services/api';
+import type { Product } from '@/types';
+import { Package, Plus, Search, Edit2, Trash2, X, Image as ImageIcon, Save } from 'lucide-react';
+
+export default function ProductManager() {
+    const { user } = useAuth();
+    const [products, setProducts] = useState<Product[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [isAdding, setIsAdding] = useState(false);
+    const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+
+    // Form states
+    const [form, setForm] = useState({
+        name: '',
+        description: '',
+        price: 0,
+        stock: 0,
+        images: [] as string[],
+        active: true
+    });
+
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (user) {
+            setLoading(true);
+            getProductsByProvider(user.uid)
+                .then(data => {
+                    setProducts(data);
+                    setLoading(false);
+                })
+                .catch(err => {
+                    console.error("Error fetching products:", err);
+                    setError("No se pudieron cargar los productos.");
+                    setLoading(false);
+                });
+        }
+    }, [user]);
+
+    const handleEdit = (product: Product) => {
+        setEditingProduct(product);
+        setForm({
+            name: product.name,
+            description: product.description,
+            price: product.price,
+            stock: product.stock,
+            images: product.images,
+            active: product.active
+        });
+        setIsAdding(true);
+    };
+
+    const handleSave = async (e: React.FormEvent) => {
+        e.preventDefault();
+        // Mock save logic
+        const newProduct: Product = {
+            id: editingProduct?.id || Math.random().toString(36).substr(2, 9),
+            providerId: user!.uid,
+            ...form,
+            category: 'general', // Default or fetch from provider
+            currency: 'EUR',
+            createdAt: editingProduct?.createdAt || new Date().toISOString()
+        };
+
+        if (editingProduct) {
+            setProducts(products.map(p => p.id === editingProduct.id ? newProduct : p));
+        } else {
+            setProducts([newProduct, ...products]);
+        }
+
+        setIsAdding(false);
+        setEditingProduct(null);
+        setForm({ name: '', description: '', price: 0, stock: 0, images: [], active: true });
+    };
+
+    if (loading) return <div className="p-12 text-center text-text-tertiary flex flex-col items-center gap-4"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-primary"></div>Cargando productos...</div>;
+    if (error) return <div className="p-12 text-center text-brand-error bg-red-50 rounded-xl">{error}</div>;
+
+    return (
+        <div className="animate-fade-in">
+            <div className="flex justify-between items-center mb-8">
+                <div>
+                    <h1 className="text-2xl font-bold">Gestión de Productos</h1>
+                    <p className="text-text-tertiary">Vende productos físicos junto a tus servicios</p>
+                </div>
+                <button className="btn btn-primary" onClick={() => setIsAdding(true)}>
+                    <Plus size={18} /> Añadir Producto
+                </button>
+            </div>
+
+            {isAdding && (
+                <div className="cart-drawer-overlay">
+                    <div className="cart-drawer p-6" onClick={e => e.stopPropagation()}>
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-xl font-bold">{editingProduct ? 'Editar Producto' : 'Nuevo Producto'}</h2>
+                            <button className="btn-icon btn-ghost" onClick={() => { setIsAdding(false); setEditingProduct(null); }}>
+                                <X size={24} />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleSave} className="flex flex-col gap-4">
+                            <div>
+                                <label className="form-label">Nombre del producto</label>
+                                <input
+                                    type="text"
+                                    className="form-input"
+                                    required
+                                    value={form.name}
+                                    onChange={e => setForm({ ...form, name: e.target.value })}
+                                />
+                            </div>
+                            <div>
+                                <label className="form-label">Descripción</label>
+                                <textarea
+                                    className="form-input"
+                                    rows={3}
+                                    value={form.description}
+                                    onChange={e => setForm({ ...form, description: e.target.value })}
+                                />
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="form-label">Precio (€)</label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        className="form-input"
+                                        required
+                                        value={form.price}
+                                        onChange={e => setForm({ ...form, price: parseFloat(e.target.value) })}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="form-label">Stock inicial</label>
+                                    <input
+                                        type="number"
+                                        className="form-input"
+                                        required
+                                        value={form.stock}
+                                        onChange={e => setForm({ ...form, stock: parseInt(e.target.value) })}
+                                    />
+                                </div>
+                            </div>
+                            <div>
+                                <label className="form-label">Imagen (URL)</label>
+                                <div className="flex gap-2">
+                                    <input
+                                        type="text"
+                                        className="form-input flex-1"
+                                        placeholder="https://..."
+                                        value={form.images[0] || ''}
+                                        onChange={e => setForm({ ...form, images: [e.target.value] })}
+                                    />
+                                    <button type="button" className="btn btn-ghost btn-icon">
+                                        <ImageIcon size={20} />
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="mt-6">
+                                <button type="submit" className="btn btn-primary w-full py-4 text-lg font-bold">
+                                    <Save size={20} /> {editingProduct ? 'Guardar Cambios' : 'Crear Producto'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                {products.length === 0 ? (
+                    <div className="col-span-full card text-center py-20 bg-bg-glass">
+                        <Package size={48} className="mx-auto text-text-tertiary mb-4" />
+                        <h2 className="text-xl font-semibold mb-2">No tienes productos todavía</h2>
+                        <p className="text-text-secondary mb-6">Añade tu primer producto para empezar a vender en el marketplace.</p>
+                        <button className="btn btn-secondary" onClick={() => setIsAdding(true)}>
+                            <Plus size={18} /> Añadir primer producto
+                        </button>
+                    </div>
+                ) : (
+                    products.map(product => (
+                        <div key={product.id} className="premium-card group">
+                            <div className="h-48 bg-gray-100 rounded-xl mb-4 overflow-hidden relative">
+                                {product.images[0] ? (
+                                    <img src={product.images[0]} alt={product.name} className="w-full h-full object-cover" />
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center text-gray-300">
+                                        <ImageIcon size={48} />
+                                    </div>
+                                )}
+                                <div className="absolute top-2 right-2 flex gap-1">
+                                    <button
+                                        className="w-8 h-8 rounded-full bg-white/90 backdrop-blur shadow-sm flex items-center justify-center text-brand-primary hover:bg-white transition-colors"
+                                        onClick={() => handleEdit(product)}
+                                    >
+                                        <Edit2 size={14} />
+                                    </button>
+                                    <button className="w-8 h-8 rounded-full bg-white/90 backdrop-blur shadow-sm flex items-center justify-center text-brand-error hover:bg-white transition-colors">
+                                        <Trash2 size={14} />
+                                    </button>
+                                </div>
+                                <div className={`absolute bottom-2 left-2 badge badge-${product.stock > 0 ? 'success' : 'error'}`}>
+                                    Stock: {product.stock}
+                                </div>
+                            </div>
+                            <h3 className="font-bold mb-1">{product.name}</h3>
+                            <p className="text-brand-primary font-bold text-lg mb-2">{product.price.toFixed(2)}€</p>
+                            <p className="text-xs text-text-tertiary line-clamp-2">{product.description}</p>
+                        </div>
+                    ))
+                )}
+            </div>
+        </div>
+    );
+}
