@@ -275,7 +275,11 @@ export default function HomePage() {
         .section-link { display: flex; align-items: center; gap: 4px; font-size: var(--font-sm); color: var(--brand-primary-light); font-weight: 500; }
 
         .categories-grid {
-          display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-md);
+          display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--space-md);
+        }
+        @media (max-width: 480px) {
+          .categories-grid { grid-template-columns: repeat(2, 1fr); gap: var(--space-sm); }
+          .category-card { padding: var(--space-md); }
         }
         .category-card {
           display: flex; flex-direction: column; align-items: center; gap: var(--space-sm);

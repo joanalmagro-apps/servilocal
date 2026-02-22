@@ -80,12 +80,16 @@ export default function ProviderOnboarding() {
     const canAdvance = (step === 1 && isStep1Valid) || (step === 2 && isStep2Valid) || (step === 3 && isStep3Valid);
 
     return (
-        <div className="page-content" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 'calc(100vh - var(--header-height))', background: 'var(--bg-secondary)', padding: 'var(--space-xl) 0' }}>
-            <div className="card animate-fade-in-up" style={{ width: '100%', maxWidth: 640, padding: 'var(--space-2xl)' }}>
+        <div className="page-content" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 'calc(100vh - var(--header-height))', background: 'var(--bg-secondary)', padding: 'var(--space-2xl) var(--space-md)', position: 'relative', overflow: 'hidden' }}>
+            {/* Background Orbs */}
+            <div className="hero-orb hero-orb-1" style={{ width: '40vw', height: '40vw', top: '-10%', left: '-10%' }} />
+            <div className="hero-orb hero-orb-2" style={{ width: '50vw', height: '50vw', top: '20%', right: '-20%' }} />
+
+            <div className="card animate-fade-in-up" style={{ width: '100%', maxWidth: 640, padding: 'var(--space-3xl) var(--space-2xl)', background: 'var(--bg-glass)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255,255,255,0.05)', position: 'relative', zIndex: 10 }}>
                 {/* Steps Header */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 'var(--space-2xl)', position: 'relative' }}>
-                    <div style={{ position: 'absolute', top: 20, left: 0, right: 0, height: 2, background: 'var(--border-color)', zIndex: 0 }} />
-                    <div style={{ position: 'absolute', top: 20, left: 0, width: `${(step - 1) * 50}%`, height: 2, background: 'var(--brand-primary)', zIndex: 0, transition: 'width 0.3s ease' }} />
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 'var(--space-3xl)', position: 'relative' }}>
+                    <div style={{ position: 'absolute', top: 20, left: 10, right: 10, height: 2, background: 'var(--bg-primary)', zIndex: 0 }} />
+                    <div style={{ position: 'absolute', top: 20, left: 10, width: `${(step - 1) * 50}%`, height: 2, background: 'linear-gradient(90deg, var(--brand-primary), var(--brand-secondary))', zIndex: 0, transition: 'width 0.5s cubic-bezier(0.4, 0, 0.2, 1)' }} />
 
                     {[
                         { num: 1, label: 'Negocio', icon: <Building2 size={20} /> },
@@ -94,15 +98,16 @@ export default function ProviderOnboarding() {
                     ].map(s => (
                         <div key={s.num} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', zIndex: 1, gap: 'var(--space-sm)' }}>
                             <div style={{
-                                width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                background: step >= s.num ? 'var(--brand-primary)' : 'var(--bg-primary)',
+                                width: 44, height: 44, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                background: step >= s.num ? 'linear-gradient(135deg, var(--brand-primary), var(--brand-secondary))' : 'var(--bg-card)',
                                 color: step >= s.num ? 'white' : 'var(--text-tertiary)',
-                                border: `2px solid ${step >= s.num ? 'var(--brand-primary)' : 'var(--border-color)'}`,
-                                transition: 'all 0.3s ease'
+                                border: `2px solid ${step >= s.num ? 'transparent' : 'var(--border-color)'}`,
+                                boxShadow: step >= s.num ? '0 4px 12px rgba(108, 92, 231, 0.3)' : 'none',
+                                transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
                             }}>
                                 {s.icon}
                             </div>
-                            <span style={{ fontSize: 'var(--font-sm)', fontWeight: step >= s.num ? 600 : 400, color: step >= s.num ? 'var(--text-primary)' : 'var(--text-tertiary)' }}>
+                            <span style={{ fontSize: 'var(--font-sm)', fontWeight: step >= s.num ? 700 : 500, color: step >= s.num ? 'var(--text-primary)' : 'var(--text-tertiary)', transition: 'color 0.3s ease' }}>
                                 {s.label}
                             </span>
                         </div>

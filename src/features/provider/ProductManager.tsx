@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getProductsByProvider } from '@/services/api';
 import type { Product } from '@/types';
-import { Package, Plus, Search, Edit2, Trash2, X, Image as ImageIcon, Save } from 'lucide-react';
+import { Package, Plus, Search, Edit2, Trash2, X, Image as ImageIcon, Save, CheckCircle, Calendar } from 'lucide-react';
 
 export default function ProductManager() {
     const { user } = useAuth();
@@ -171,13 +171,45 @@ export default function ProductManager() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {products.length === 0 ? (
-                    <div className="col-span-full card text-center py-20 bg-bg-glass">
-                        <Package size={48} className="mx-auto text-text-tertiary mb-4" />
-                        <h2 className="text-xl font-semibold mb-2">No tienes productos todavía</h2>
-                        <p className="text-text-secondary mb-6">Añade tu primer producto para empezar a vender en el marketplace.</p>
-                        <button className="btn btn-secondary" onClick={() => setIsAdding(true)}>
-                            <Plus size={18} /> Añadir primer producto
-                        </button>
+                    <div className="col-span-full animate-fade-in-up">
+                        <div className="card" style={{ padding: 'var(--space-3xl) var(--space-xl)', textAlign: 'center', background: 'linear-gradient(135deg, rgba(35, 34, 69, 0.9), rgba(15, 14, 23, 0.9))', border: '1px solid rgba(108,92,231,0.2)', marginBottom: 'var(--space-2xl)' }}>
+                            <div style={{ width: 80, height: 80, background: 'rgba(108,92,231,0.15)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto var(--space-lg)' }}>
+                                <Package size={40} style={{ color: 'var(--brand-primary-light)' }} />
+                            </div>
+                            <h2 style={{ fontSize: 'var(--font-2xl)', fontWeight: 800, marginBottom: 'var(--space-sm)' }}>No tienes productos todavía</h2>
+                            <p style={{ color: 'var(--text-secondary)', maxWidth: 500, margin: '0 auto var(--space-xl)', lineHeight: 1.6 }}>Tu catálogo está vacío. Comienza a vender tus servicios creando tu primer producto ahora mismo para que los clientes locales puedan encontrarte.</p>
+                            <button className="btn btn-primary btn-lg" onClick={() => setIsAdding(true)} style={{ boxShadow: '0 4px 20px rgba(108, 92, 231, 0.3)' }}>
+                                <Plus size={18} /> Crear primer producto
+                            </button>
+                            <div style={{ marginTop: 'var(--space-md)' }}>
+                                <a href="#" className="btn btn-ghost" style={{ fontSize: 'var(--font-sm)' }}>Ver guía de inicio rápido</a>
+                            </div>
+                        </div>
+
+                        <h3 style={{ fontSize: 'var(--font-lg)', fontWeight: 700, marginBottom: 'var(--space-lg)' }}>Consejos para empezar</h3>
+                        <div className="grid-3 stagger-children">
+                            <div className="card card-hover">
+                                <div style={{ width: 40, height: 40, background: 'rgba(0,184,148,0.15)', color: 'var(--brand-success)', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 'var(--space-sm)' }}>
+                                    <CheckCircle size={20} />
+                                </div>
+                                <h4 style={{ fontWeight: 600, marginBottom: 'var(--space-xs)' }}>Verifica tu perfil</h4>
+                                <p style={{ fontSize: 'var(--font-sm)', color: 'var(--text-tertiary)' }}>Aumenta la confianza de tus clientes completando tu verificación en el panel principal.</p>
+                            </div>
+                            <div className="card card-hover">
+                                <div style={{ width: 40, height: 40, background: 'rgba(253,121,168,0.15)', color: 'var(--brand-accent)', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 'var(--space-sm)' }}>
+                                    <ImageIcon size={20} />
+                                </div>
+                                <h4 style={{ fontWeight: 600, marginBottom: 'var(--space-xs)' }}>Fotos de calidad</h4>
+                                <p style={{ fontSize: 'var(--font-sm)', color: 'var(--text-tertiary)' }}>Los servicios con fotografías claras y de alta resolución reciben hasta un 40% más de visitas.</p>
+                            </div>
+                            <div className="card card-hover">
+                                <div style={{ width: 40, height: 40, background: 'rgba(0,206,201,0.15)', color: 'var(--brand-secondary)', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 'var(--space-sm)' }}>
+                                    <Calendar size={20} />
+                                </div>
+                                <h4 style={{ fontWeight: 600, marginBottom: 'var(--space-xs)' }}>Gestiona tu agenda</h4>
+                                <p style={{ fontSize: 'var(--font-sm)', color: 'var(--text-tertiary)' }}>Configura tu disponibilidad semanal en la pestaña de reservas para evitar solapamientos.</p>
+                            </div>
+                        </div>
                     </div>
                 ) : (
                     products.map(product => (
